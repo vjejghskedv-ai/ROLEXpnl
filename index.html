@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROLEX RESELLER STORE | Partner Panel</title>
+<style>
+:root{--bg:#070a0f;--card:#0d121b;--cyan:#00f0ff;--purple:#9d4edd;--green:#00ff88;--muted:#8b9bb4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 10%,#00f0ff10,transparent 40%),#070a0f;color:#f0f6fc;font:600 16px Arial,sans-serif;padding-bottom:40px}
+nav{position:sticky;top:0;background:#0b0f17ed;border-bottom:1px solid #ffffff20;padding:14px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+button{cursor:pointer;border:1px solid #ffffff25;border-radius:8px;padding:10px 13px;background:#151d2b;color:white;font-weight:700}
+button.primary{background:linear-gradient(90deg,#6366f1,#a855f7);border:0}
+.wrap{max-width:650px;margin:auto;padding:16px}.banner,.balance,.panel,.product{background:#0d121b;border:1px solid #00f0ff55;border-radius:12px;padding:15px;margin:14px 0}
+.banner{text-align:center;color:var(--green);border-color:var(--green)}.balance{display:flex;justify-content:space-between;align-items:center}.amount{font-size:24px;color:white}
+h3{font-size:14px;color:var(--cyan);letter-spacing:1px}input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #ffffff30;background:#090d14;color:white;margin:6px 0 12px}
+.filters{display:flex;gap:8px;overflow:auto;margin:10px 0}.filters button{white-space:nowrap}.product{border-color:#9d4edd99}.product h2{text-align:center;font-size:18px}.features{display:grid;gap:7px}.feature{padding:10px;background:#121926;border-left:3px solid var(--cyan);border-radius:7px}.price{color:var(--green);text-align:right;margin-top:10px}
+.notice{font-size:13px;color:#ffd166;line-height:1.5}.actions{display:flex;gap:8px}.actions button{flex:1}.hidden{display:none}.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal.show{display:flex}.box{background:#0f1622;border:1px solid var(--cyan);border-radius:14px;padding:18px;width:min(100%,450px);max-height:90vh;overflow:auto}.close{float:right}.key{color:var(--green);word-break:break-all}
+</style></head>
+<body>
+<nav><strong>⌁ ROLEX RESELLER STORE</strong><div><button onclick="show('orders')">MY ORDERS</button> <button onclick="show('admin')">ADMIN</button></div></nav>
+<main class="wrap">
+<div class="banner">✦ PARTNER STORE & DIGITAL PRODUCTS ✦</div>
+<div class="balance"><span>RESELLER BALANCE</span><strong class="amount" id="balance">₹0.00</strong></div>
+<h3>SEARCH PRODUCT</h3><input id="search" placeholder="Type product name..." oninput="render()">
+<h3>FILTER DASHBOARD</h3><div class="filters"><button onclick="setFilter('ALL')">ALL</button><button onclick="setFilter('TOOLS')">TOOLS</button><button onclick="setFilter('UTILITY')">UTILITY</button></div>
+<h3>RESELLER STORE / PARTNER RATES</h3><div id="products"></div>
+<p class="notice">Payments are not automatically verified by this demo. Never share your UPI PIN or OTP. A submitted transaction reference remains pending until the store administrator verifies it independently.</p>
+</main>
+<div class="modal" id="checkout"><div class="box"><button class="close" onclick="hide('checkout')">✕</button><h3>CHECKOUT REQUEST</h3><h2 id="itemName"></h2><p id="itemPrice"></p><label>Payment reference / UTR (optional)</label><input id="utr" maxlength="32" placeholder="Enter transaction reference"><p class="notice">This page does not verify payments or generate a license key. Send the request only after paying through the merchant's confirmed payment instructions. Admin approval is required.</p><button class="primary" onclick="submitOrder()">SUBMIT FOR MANUAL REVIEW</button><p id="checkoutMsg"></p></div></div>
+<div class="modal" id="orders"><div class="box"><button class="close" onclick="hide('orders')">✕</button><h3>MY ORDER REQUESTS</h3><div id="orderList"></div></div></div>
+<div class="modal" id="admin"><div class="box"><button class="close" onclick="hide('admin')">✕</button><h3>ADMIN — DEMO PRODUCT MANAGER</h3><p class="notice">This starter has no secure admin login or server-side database. Do not use browser-only controls to manage real orders or payments.</p><label>Product name</label><input id="newName" placeholder="Product name"><label>Category</label><select id="newCategory"><option>TOOLS</option><option>UTILITY</option></select><label>Price (INR)</label><input id="newPrice" type="number" min="1" placeholder="199"><button class="primary" onclick="addProduct()">ADD PRODUCT (THIS BROWSER ONLY)</button><div id="adminMsg"></div></div></div>
+<script>
+const defaults=[
+{id:1,name:"DIGITAL TOOLKIT",category:"TOOLS",price:199,features:["Digital access","Order support","Manual activation"]},
+{id:2,name:"UTILITY PACKAGE",category:"UTILITY",price:149,features:["Utility resources","Basic support","Manual activation"]}
+];
+let products=JSON.parse(localStorage.getItem("rr_products")||"null")||defaults;
+let orders=JSON.parse(localStorage.getItem("rr_orders")||"[]"),filter="ALL",selected=null;
+function persist(){localStorage.setItem("rr_products",JSON.stringify(products));localStorage.setItem("rr_orders",JSON.stringify(orders))}
+function setFilter(v){filter=v;render()}
+function render(){let q=document.getElementById("search").value.toLowerCase();let list=products.filter(p=>(filter==="ALL"||p.category===filter)&&p.name.toLowerCase().includes(q));document.getElementById("products").innerHTML=list.map(p=>`<article class="product"><h2>${esc(p.name)}</h2><div class="features">${p.features.map(f=>`<div class="feature">✦ ${esc(f)}</div>`).join("")}</div><div class="price">PARTNER PRICE: ₹${Number(p.price).toFixed(2)}</div><button class="primary" style="width:100%;margin-top:12px" onclick="checkout(${p.id})">REQUEST PRODUCT</button></article>`).join("")||"<p>No products found.</p>"}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function show(id){document.getElementById(id).classList.add("show");if(id==="orders")renderOrders()}
+function hide(id){document.getElementById(id).classList.remove("show")}
+function checkout(id){selected=products.find(p=>p.id===id);if(!selected)return;document.getElementById("itemName").textContent=selected.name;document.getElementById("itemPrice").textContent="Amount: ₹"+selected.price;document.getElementById("utr").value="";document.getElementById("checkoutMsg").textContent="";show("checkout")}
+function submitOrder(){let ref=document.getElementById("utr").value.trim();orders.unshift({product:selected.name,price:selected.price,reference:ref,status:"PENDING MANUAL REVIEW",date:new Date().toLocaleString()});persist();document.getElementById("checkoutMsg").textContent="Request saved in this browser. No payment has been verified.";renderOrders()}
+function renderOrders(){document.getElementById("orderList").innerHTML=orders.length?orders.map(o=>`<div class="panel"><b>${esc(o.product)}</b><p>₹${o.price} · ${esc(o.status)}</p><small>${esc(o.date)}</small></div>`).join(""):"No requests yet."}
+function addProduct(){let name=document.getElementById("newName").value.trim(),price=Number(document.getElementById("newPrice").value),category=document.getElementById("newCategory").value;if(!name||!Number.isFinite(price)||price<=0){document.getElementById("adminMsg").textContent="Enter a name and valid price.";return}products.unshift({id:Date.now(),name,category,price,features:["Digital product","Manual order review"]});persist();render();document.getElementById("adminMsg").textContent="Added in this browser only."}
+render();
+</script></body></html>
